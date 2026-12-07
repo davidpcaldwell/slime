@@ -687,6 +687,10 @@ namespace slime.jrunscript {
 					Files: {
 						isDirectory(path: slime.jrunscript.native.java.nio.file.Path, ...options: slime.jrunscript.native.java.nio.file.LinkOption[]): boolean
 						isRegularFile(path: slime.jrunscript.native.java.nio.file.Path, ...options: slime.jrunscript.native.java.nio.file.LinkOption[]): boolean
+						exists(path: slime.jrunscript.native.java.nio.file.Path, ...options: slime.jrunscript.native.java.nio.file.LinkOption[]): boolean
+						isSymbolicLink(path: slime.jrunscript.native.java.nio.file.Path): boolean
+						readSymbolicLink(link: slime.jrunscript.native.java.nio.file.Path): slime.jrunscript.native.java.nio.file.Path
+						createSymbolicLink(link: slime.jrunscript.native.java.nio.file.Path, target: slime.jrunscript.native.java.nio.file.Path): slime.jrunscript.native.java.nio.file.Path
 						newDirectoryStream(path: slime.jrunscript.native.java.nio.file.Path): slime.jrunscript.native.java.nio.file.DirectoryStream
 						createDirectories(path: slime.jrunscript.native.java.nio.file.Path): slime.jrunscript.native.java.nio.file.Path
 						createFile(path: slime.jrunscript.native.java.nio.file.Path): slime.jrunscript.native.java.nio.file.Path
