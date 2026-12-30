@@ -30,14 +30,20 @@ setup is short, so both jobs should finish around the same time as the slowest L
 ## Staying within the concurrent job limit
 
 This repository's account is limited to 20 concurrently-running Actions jobs; jobs beyond that queue until a slot frees
-up. A pull request currently runs exactly 20 jobs:
+up. A pull request currently runs 18 test jobs:
 
 * 15 Linux JDK shard jobs (5 JDKs x 3 shards)
 * 2 macOS jobs (which also run `wf check`)
-* `test-node`, `test-browsers`, and `test-jrunscript-engines-jdk25`
+* 1 Linux job running the browser, Node.js, and jrunscript-engines suites sequentially
 
-Pushes to `main` also run the 4 `metrics.yaml` jobs (24 total), so a few jobs may briefly queue. This is acceptable because
-`main` runs are not latency-critical the way PR runs are.
+The separate `CI gate` job runs after those tests. Pushes to `main` also run the 4 `metrics.yaml` jobs (22 concurrent test and
+metrics jobs), so a few jobs may briefly queue. This is acceptable because `main` runs are not latency-critical the way PR runs
+are.
+
+The three smaller Linux suites share a job to avoid two separate runner and disk-cleanup startups. In a recent successful run,
+their suite steps took approximately 5.5, 2.3, and 2.8 minutes, respectively; with one disk cleanup, their combined job should
+remain shorter than the slowest shard. Each suite still runs in its own Docker container, and a failure in one does not prevent
+the other suites from running.
 
 Before `wf check` was moved into a macOS job and macOS was reduced to two jobs, runs used 22 jobs; the two that queued
 waited about 6 minutes for a slot, adding roughly 4 minutes to total CI time. When adding a job or workflow, consider

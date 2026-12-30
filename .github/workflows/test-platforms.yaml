@@ -4,7 +4,7 @@
 #
 #	END LICENSE
 
-name: test-browsers
+name: test-platforms
 on:
   workflow_call:
 jobs:
@@ -21,8 +21,19 @@ jobs:
           large-packages: true
           docker-images: true
       - name: Check out repository code
+        id: checkout
         uses: actions/checkout@v4
-      - name: Use Docker to create image, and then run browser suite
+      - name: Run browser suite
         env:
           SLIME_TEST_NO_WF_SUBMODULE_RESET: 1
         run: contributor/suite-docker-browser
+      - name: Run Node.js suite
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        env:
+          SLIME_TEST_NO_WF_SUBMODULE_RESET: 1
+        run: contributor/suite-docker-node
+      - name: Run jrunscript-engines Docker validation suite
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        env:
+          SLIME_TEST_NO_WF_SUBMODULE_RESET: 1
+        run: contributor/suite-docker-jrunscript-engines 25
