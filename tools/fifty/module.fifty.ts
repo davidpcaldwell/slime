@@ -15,20 +15,36 @@
  * So with Fifty, tests that enforce behavior defined in the documentation can be placed directly adjacent to the documentation
  * itself.
  *
- * Here is a working example that uses various techniques (and functions as an automated test of Fifty itself):
+ * The following definition is both an authoring example and an automated test of Fifty. Its `shopping.Exports` type describes
+ * the value provided by the sibling `module.js`: the test loads that implementation and checks it against the documented
+ * `Database` contract. The definition also contains named parts, assertions, and a test loaded from another definition.
  *
  * <div class="include-code">
  * {@includeCode ./test/data/module.fifty.ts}
  * </div>
  *
+ * From the repository root, run its default suite with
+ * `JSH_ENGINE=rhino ./fifty test.jsh tools/fifty/test/data/module.fifty.ts`. For browser and individual part commands, see
+ * {@link slime.fifty.test | authoring and running Fifty tests}.
+ *
  * ## Fifty definitions: authoring documentation
  *
  * Fifty uses the {@link https://tsdoc.org/ | TSDoc} documentation format, and its results are published using
  * {@link https://github.com/TypeStrong/typedoc | TypeDoc}.
+ * A definition normally lives beside its implementation. Its namespace and exported types describe the implementation's
+ * public values; the implementation's `$export` or `$exports` is typed accordingly. TypeScript types do not create runtime
+ * values: tests must load or receive the actual implementation. A definition can also document and test an interface shared
+ * by several implementations.
  *
  * ## Fifty definitions: authoring tests
  *
- * Fifty provides an API for {@link slime.fifty.test | authoring tests} right in the middle of TypeScript definitions.
+ * Tests are IIFEs adjacent to the types they exercise. Fifty supplies the {@link slime.fifty.test.Kit | test kit} at execution
+ * time; a suite registers and runs the tests. See {@link slime.fifty.test | authoring and running tests} for parts,
+ * assertions, platform selection, reusable conformance tests, and executable examples.
+ *
+ * The example above is included from its source with TypeDoc's `@includeCode` tag. Including the same source that the suite
+ * executes keeps the displayed example connected to the test; inclusion alone does not run it. `./wf typedoc` generates this
+ * project's TypeDoc under `local/doc/typedoc`.
  *
  * ## Serving documentation: `fifty view`
  *

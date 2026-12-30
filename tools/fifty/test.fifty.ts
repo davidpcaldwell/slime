@@ -11,32 +11,38 @@
  * execute definitions (in both the browser and using the {@link slime.jsh | `jsh`} shell) providing a scope variable to the
  * tests called {@link slime.fifty.test.Kit | `fifty` } allowing tests to be defined.
  *
- * A minimal Fifty test file looks something like this:
- * ```
- * namespace foo.bar {
- * 	(
- *		function(
- *			fifty: slime.fifty.test.kit
- *		) {
- *			fifty.tests.suite = function() {
- *				fifty.verify(1).is(1);
- *			}
- *		}
- *	//@ts-ignore
- *	)(fifty);
- * }
- * ```
- *
- * Fifty tests can be embedded directly in TypeScript namespaces as
+ * The {@link slime.fifty | Fifty overview} includes a runnable definition with documented types and tests. Fifty tests can
+ * be embedded directly in TypeScript namespaces as
  * {@link https://developer.mozilla.org/en-US/docs/Glossary/IIFE | IIFEs }
- * that take the `fifty` object as an argument. The use of `fifty` must be `@ts-ignore`d because TypeScript does not understand
- * that it is present.
+ * that take an argument of type {@link slime.fifty.test.Kit}. The runtime supplies `fifty`; its invocation must be
+ * `@ts-ignore`d because TypeScript does not know that the variable is present. Use `$fifty` instead of `fifty` when a
+ * namespace named `fifty` would shadow it.
  *
- * The Fifty test-running tools can invoke functions attached to the `fifty.tests` object, which is scoped to the test file
- * being executed. By default, they run the `suite()` function. Within test functions, test subjects can be created with the
- * `fifty.verify()` function, which creates subjects that have various methods that can be invoked to represent assertions.
+ * ## Suites, parts, and assertions
  *
- * For details, see the documentation on {@link slime.fifty.test.Kit | the `fifty` object}.
+ * Attach named test functions to `fifty.tests`, which belongs to the current definition. The runner defaults to its `suite`
+ * part; registering another part does not automatically add it to the suite. Call it from `suite`, use `fifty.run` to give it
+ * a test scope, or use `fifty.load` for a part in another file. `fifty.test.Parent()` creates a test which runs its child
+ * test properties recursively. `wip` is a conventional name for a development part, not an automatically selected suite:
+ * `--part wip` runs only that registered part, and omitting `--part` runs `suite`.
+ *
+ * Use `fifty.verify(value).is(expected)` for strict equality, traverse properties on the subject, or use
+ * `evaluate(function(value) { ... })` to assert on a result. Its `threw` subject supports assertions on exceptions and
+ * `threw.nothing()` for successful evaluation. See {@link slime.definition.verify.Verify} and
+ * {@link slime.definition.verify.Subject} for the assertion API and its examples. The `authoring` and `wip` parts in the
+ * overview's included definition are executable examples; `authoring` is also run by its suite.
+ *
+ * ## Reusable tests and fixtures
+ *
+ * `fifty.load(path, part, value)` runs a part from another definition, with the path relative to the calling definition.
+ * Omitting the part selects that file's `suite`. The optional value is passed to the selected part, allowing a reusable
+ * conformance test to check an implementation supplied by its caller. The overview's suite loads
+ * [child.fifty.ts](./test/data/load/child.fifty.ts), whose
+ * suite passes an object to the `types.Object` part in
+ * [grandchild.fifty.ts](./test/data/load/grandchild.fifty.ts).
+ * Run the child directly with `./fifty test.jsh tools/fifty/test/data/load/child.fifty.ts`. A fixture can likewise provide a
+ * test implementation and manage any resource setup and cleanup around the test; loading a part does not itself define that
+ * lifecycle.
  *
  * ## Working with Fifty tests
  *
@@ -44,16 +50,24 @@
  *
  * ### Running Fifty tests under `jsh`
  *
- * To run a Fifty test definition on the `jsh` platform:
- * `./fifty test.jsh [--debug:rhino | --debug:none] file.fifty.ts [--part part]`
+ * From the repository root, run the example's default suite with
+ * `JSH_ENGINE=rhino ./fifty test.jsh tools/fifty/test/data/module.fifty.ts`.
+ * The existing Promise tests in this example need a Promise-capable engine, such as Rhino; the environment setting selects it
+ * when the default engine lacks `Promise`. Run only its development part with
+ * `JSH_ENGINE=rhino ./fifty test.jsh tools/fifty/test/data/module.fifty.ts --part wip`.
+ * The general form is `./fifty test.jsh file.fifty.ts [--part part]`.
  *
  * ### Running Fifty tests in a browser
  *
- * To run a Fifty test definition under a browser:
- * `/fifty test.browser [--chrome:data pathname] [--base pathname] file.fifty.ts [--part part] [--interactive] [--chrome:debug:vscode]`
+ * For browser-compatible definitions, run
+ * `JSH_ENGINE=rhino ./fifty test.browser tools/fifty/test/data/module.fifty.ts`. A working `jsh` environment with its browser
+ * test plugin available, TypeScript, Tomcat and an installed browser are required. Chrome is the default; `--browser firefox`
+ * selects Firefox. `--interactive` keeps the
+ * browser open for reruns, rather than reporting results back and exiting automatically.
  *
  * This invokes the underlying `tools/fifty/test-browser.jsh.js` script. The
- * script itself, included below, defines the semantics of the command-line arguments.
+ * script itself, included below, defines the semantics of the command-line arguments. This is an implementation excerpt,
+ * not a Fifty authoring example or a test definition.
  *
  * <div class="include-code">
  * {@includeCode ./test-browser.jsh.js}
@@ -70,6 +84,15 @@
  *
  * This will run the platforms test under `jsh`, which first runs the suite under `jsh`, then launches a browser to run it
  * again. See {@link slime.fifty.test.Kit}, specifically the `test.platforms` method.
+ *
+ * For different platform-specific tests, `fifty.test.multiplatform({ name, jsh, browser })` registers the named part and
+ * its platform-specific subparts. From `jsh`, running the named part runs its `jsh` function and launches the browser for
+ * its `browser` function. To select one subpart, run `--part name.jsh` with `test.jsh` or `--part name.browser` with
+ * `test.browser` respectively. The example registers both
+ * `platforms` and `authoringPlatforms`; for example:
+ * `JSH_ENGINE=rhino ./fifty test.jsh tools/fifty/test/data/module.fifty.ts --part authoringPlatforms`.
+ * Only use `platforms()` when the whole suite supports both environments. Browser tests require a usable graphical browser
+ * session; a `jsh`-only test cannot be made browser-compatible merely by registering it as a platform test.
  */
 namespace slime.fifty.test {
 	export type tests = {

@@ -119,7 +119,8 @@ namespace slime.definition.verify {
 
 	/**
 	 * A function that returns a {@link Subject}, which supports a convenient API for making assertions about a subject value.
-	 * Practical examples can be found in the [`slime.definition.verify` tests](../src/loader/api/verify.fifty.ts?as=text).
+	 * Practical examples can be found in the
+	 * [`slime.definition.verify` tests](./verify.fifty.ts).
 	 */
 	export type Verify = {
 		<T>(value: boolean, name?: string, lambda?: (it: Subject<boolean>) => void): Subject<boolean>
