@@ -37,9 +37,9 @@
  * `fifty.load(path, part, value)` runs a part from another definition, with the path relative to the calling definition.
  * Omitting the part selects that file's `suite`. The optional value is passed to the selected part, allowing a reusable
  * conformance test to check an implementation supplied by its caller. The overview's suite loads
- * [child.fifty.ts](https://github.com/davidpcaldwell/slime/blob/main/tools/fifty/test/data/load/child.fifty.ts), whose
+ * [child.fifty.ts](./test/data/load/child.fifty.ts), whose
  * suite passes an object to the `types.Object` part in
- * [grandchild.fifty.ts](https://github.com/davidpcaldwell/slime/blob/main/tools/fifty/test/data/load/grandchild.fifty.ts).
+ * [grandchild.fifty.ts](./test/data/load/grandchild.fifty.ts).
  * Run the child directly with `./fifty test.jsh tools/fifty/test/data/load/child.fifty.ts`. A fixture can likewise provide a
  * test implementation and manage any resource setup and cleanup around the test; loading a part does not itself define that
  * lifecycle.
