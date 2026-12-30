@@ -161,11 +161,14 @@ is the single status check required by the `main` branch ruleset.
   * Runs type checking via the TypeScript compiler
   * Runs tests by installing Rhino and running the `contributor/jrunscript.jsh.js` script under `jsh`.
 * MacOS/Java (Java 21) - defined by `test-jdk-macos.yaml`, also runs `./wf check`, with the same steps as above
-* Browsers (Chrome, Firefox) - defined by `test-browsers.yaml`, which runs `contributor/suite-docker-browser`, which runs
+* Browsers (Chrome, Firefox) - defined by `test-platforms.yaml`, which runs `contributor/suite-docker-browser`, which runs
 `/slime/contributor/suite-docker-browser.jsh.js` under `jsh`. This runs API tests for Chrome and Firefox, as well as tests verifying
 the browser implementation of the JSAPI test framework.
-* Node.js - defined by `test-node.yaml`, which runs `contributor/suite-docker-node`, which runs
+* Node.js - defined by `test-platforms.yaml`, which runs `contributor/suite-docker-node`, which runs
 `./fifty test.jsh loader/node/loader.fifty.ts`
+* jrunscript engines (Java 25) - defined by `test-platforms.yaml`, which runs `contributor/suite-docker-jrunscript-engines 25`
+
+These three Linux suites run sequentially in separate Docker containers in the same CI job.
 
 ## Profiling `wf` commands
 
