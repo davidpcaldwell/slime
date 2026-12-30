@@ -58,7 +58,25 @@ namespace slime.fifty.internal.test.data {
 			verify(1).is(1);
 		}
 
-		fifty.tests.wip = fifty.test.Parent();
+		fifty.tests.authoring = fifty.test.Parent();
+		fifty.tests.authoring.assertions = function() {
+			var item = { name: "apple", quantity: 2 };
+			verify(item).name.is("apple");
+			verify(item).quantity.evaluate(function(n) { return n * 2; }).is(4);
+			verify(item).evaluate(function(value) { return value.name; }).threw.nothing();
+			verify(function() { throw new TypeError("invalid item"); }).evaluate(function(f) { f(); }).threw.type(TypeError);
+		}
+
+		fifty.tests.wip = function() {
+			fifty.run(fifty.tests.authoring);
+		}
+
+		fifty.test.multiplatform({
+			name: "authoringPlatforms",
+			jsh: function() { fifty.run(fifty.tests.authoring); },
+			browser: function() { fifty.run(fifty.tests.authoring); }
+		});
+		fifty.test.platforms();
 
 		var run = (jsh) ? $api.fp.now(jsh.shell.subprocess.question, $api.fp.world.Sensor.mapping()) : void(0);
 
@@ -112,6 +130,7 @@ namespace slime.fifty.internal.test.data {
 			fifty.run(function() {
 				fifty.tests.types.Exports(module);
 			});
+			fifty.run(fifty.tests.authoring);
 			fifty.run(fifty.tests.subsuite);
 			fifty.load("load/child.fifty.ts");
 			if (fifty.tests.indent) fifty.run(fifty.tests.indent);
