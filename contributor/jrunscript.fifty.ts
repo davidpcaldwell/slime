@@ -43,6 +43,10 @@
 			});
 		};
 
+		fifty.tests.debuggerState = function() {
+			fifty.load("../rhino/jrunscript/embed.fifty.ts", "debuggerState");
+		};
+
 		fifty.tests.suite = function() {
 			fifty.run(fifty.tests.shards);
 
@@ -95,6 +99,7 @@
 			if (runsShard(1)) fifty.load("../rhino/system/test/Packages.inonit.system.fifty.ts");
 			if (runsShard(1)) fifty.load("../rhino/system/java/inonit/script/runtime/io/Streams.fifty.ts");
 			if (runsShard(1)) fifty.load("../rhino/jrunscript/api.fifty.ts");
+			if (runsShard(1)) fifty.run(fifty.tests.debuggerState);
 			if (hasJsoup && runsShard(2)) fifty.load("../loader/document/module.fifty.ts");
 			if (runsShard(3)) fifty.load("../js/document/module.fifty.ts");
 			if (runsShard(3)) fifty.load("../js/web/module.fifty.ts");
