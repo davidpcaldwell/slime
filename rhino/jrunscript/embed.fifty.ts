@@ -36,6 +36,57 @@ namespace slime.jrunscript.bootstrap {
 				var rhino = bootstrap.engine.rhino.running();
 				jsh.shell.console("Rhino context: " + String(rhino));
 				if (rhino) jsh.shell.console("Rhino optimization: " + String(rhino.getOptimizationLevel()));
+				fifty.tests.debuggerState();
+			}
+
+			fifty.tests.debuggerState = function() {
+				const { verify } = fifty;
+				const execute = new Function(
+					"Packages", "JavaAdapter", "$api", "$context", "$loader", "$export",
+					fifty.$loader.get("embed.js").read(String)
+				);
+
+				[true, false, void(0)].forEach(function(initial) {
+					[false, true].forEach(function(fails) {
+						var state = initial;
+						var changes: boolean[] = [];
+						var calls = 0;
+						var error = new Error("bootstrap failed");
+						var caught: any;
+						var exported: any;
+						var result = {};
+						var debuggerApi = initial === void(0) ? void(0) : {
+							isBreakOnExceptions: function() { return state; },
+							setBreakOnExceptions: function(value: boolean) {
+								state = value;
+								changes.push(value);
+							}
+						};
+						try {
+							execute(
+								{}, void(0),
+								{ fp: { cast: { unsafe: function(value: any) { return value; } } }, engine: { debugger: debuggerApi } },
+								{ debug: false, script: {} },
+								{ run: function(path: string, scope: object, target: { $api: object }) {
+									calls++;
+									verify(path).is("api.js");
+									verify(state).is(initial === void(0) ? void(0) : false);
+									target.$api = result;
+									if (initial === false && fails) state = true;
+									if (fails) throw error;
+								} },
+								function(value: object) { exported = value; }
+							);
+						} catch (e) {
+							caught = e;
+						}
+						verify(calls).is(1);
+						verify(state).is(initial);
+						verify(caught === (fails ? error : void(0))).is(true);
+						verify(exported === (fails ? void(0) : result)).is(true);
+						verify(changes.join(",")).is(initial === true ? "false,true" : initial === false ? "false" : "");
+					});
+				});
 			}
 		}
 	//@ts-ignore

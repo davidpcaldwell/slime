@@ -73,10 +73,14 @@
 			Java: void(0)
 		};
 
-		var isBreakOnExceptions = $api.engine.debugger ? $api.engine.debugger.isBreakOnExceptions : void(0);
-		if (isBreakOnExceptions) $api.engine.debugger.setBreakOnExceptions(false);
-		$loader.run("api.js", {}, jrunscript);
-		if (isBreakOnExceptions) $api.engine.debugger.setBreakOnExceptions(true);
+		var debuggerApi = $api.engine.debugger;
+		var isBreakOnExceptions = debuggerApi ? debuggerApi.isBreakOnExceptions() : void(0);
+		if (isBreakOnExceptions) debuggerApi.setBreakOnExceptions(false);
+		try {
+			$loader.run("api.js", {}, jrunscript);
+		} finally {
+			if (debuggerApi) debuggerApi.setBreakOnExceptions(isBreakOnExceptions);
+		}
 		$export(after(jrunscript.$api));
 	}
 //@ts-ignore
